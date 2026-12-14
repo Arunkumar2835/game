@@ -1,0 +1,40 @@
+server:
+  address: 0.0.0.0
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/rummy
+    username: rummy
+    password: rummy
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+  sql:
+    init:
+      mode: never
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  task:
+    scheduling:
+      # Deadline sweeper + bot loops share the scheduler.
+      pool:
+        size: 4
+
+rummy:
+  bot:
+    enabled: true
+    user-ids: 901,902,903,904,905
+    match-timeout-ms: 20000
+  cors:
+    allowed-origin-patterns: "*"
+  ws:
+    endpoint: /ws
+
+logging:
+  level:
+    com.rummy: DEBUG
+    com.socialrummy: DEBUG

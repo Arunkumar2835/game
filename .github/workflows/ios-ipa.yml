@@ -1,0 +1,55 @@
+name: iOS unsigned IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      server:
+        description: "Default game server baked into the app (changeable later in + Coins > Server)"
+        required: false
+        default: "http://192.168.31.239:8080"
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Install Capacitor
+        working-directory: mobile
+        run: npm ci --no-audit --no-fund
+
+      - name: Copy web client and sync iOS
+        working-directory: mobile
+        env:
+          RUMMY_SERVER: ${{ inputs.server }}
+        run: |
+          node scripts/copy-web.mjs
+          npx cap sync ios
+
+      - name: Build (no code signing)
+        working-directory: mobile/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package IPA
+        working-directory: mobile/ios/App
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry SocialRummy-unsigned.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SocialRummy-unsigned-ipa
+          path: mobile/ios/App/SocialRummy-unsigned.ipa
+          retention-days: 14

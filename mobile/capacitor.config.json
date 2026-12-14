@@ -1,0 +1,12 @@
+{
+  "appId": "com.rummy.social",
+  "appName": "Social Rummy",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

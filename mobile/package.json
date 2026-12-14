@@ -1,0 +1,16 @@
+{
+  "name": "social-rummy-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "sync-web": "node scripts/copy-web.mjs",
+    "build:apk": "bash scripts/build-apk.sh",
+    "ios": "bash scripts/prepare-ios.sh"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/cli": "^8.7.1",
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/ios": "^8.7.1"
+  }
+}
